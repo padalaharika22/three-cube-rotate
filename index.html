@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3D Cube Rotate</title>
+  <style>
+    body { margin:0; overflow:hidden; }
+    canvas { display:block; }
+    h3 {
+      position:absolute;
+      color:white;
+      z-index:1;
+      font-family:Arial;
+      left:10px;
+      top:10px;
+    }
+  </style>
+</head>
+<body>
+
+<h3>Drag mouse to rotate cube 🧊</h3>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111);
+
+let camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Cube
+let geometry = new THREE.BoxGeometry();
+let material = new THREE.MeshNormalMaterial();
+let cube = new THREE.Mesh(geometry, material);
+scene.add(cube);
+
+camera.position.z = 3;
+
+// Mouse control
+let isDragging = false;
+let prevX, prevY;
+
+document.addEventListener("mousedown", (e) => {
+  isDragging = true;
+  prevX = e.clientX;
+  prevY = e.clientY;
+});
+
+document.addEventListener("mouseup", () => {
+  isDragging = false;
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (isDragging) {
+    let deltaX = e.clientX - prevX;
+    let deltaY = e.clientY - prevY;
+
+    cube.rotation.y += deltaX * 0.01;
+    cube.rotation.x += deltaY * 0.01;
+
+    prevX = e.clientX;
+    prevY = e.clientY;
+  }
+});
+
+// Animation loop
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+animate();
+
+// Resize
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
